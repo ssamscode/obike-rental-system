@@ -125,14 +125,14 @@ export default function Register() {
                             <div
                                 role="tablist"
                                 aria-label="Pilih jenis akun"
-                                className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-full bg-surface-container border border-outline"
+                                className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-2xl bg-surface-container border border-outline overflow-hidden"
                             >
                                 <button
                                     type="button"
                                     role="tab"
                                     aria-selected={data.role === "penyewa"}
                                     onClick={() => setData("role", "penyewa")}
-                                    className={`min-h-[44px] px-4 py-2 rounded-full font-headline text-label-lg uppercase tracking-wider transition-colors duration-state-change cursor-pointer ${
+                                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl font-headline text-label-lg uppercase tracking-wider transition-colors duration-state-change cursor-pointer ${
                                         data.role === "penyewa"
                                             ? "bg-primary text-on-primary"
                                             : "bg-transparent text-on-surface-container-muted hover:text-on-surface"
@@ -145,7 +145,7 @@ export default function Register() {
                                     role="tab"
                                     aria-selected={data.role === "mitra"}
                                     onClick={() => setData("role", "mitra")}
-                                    className={`min-h-[44px] px-4 py-2 rounded-full font-headline text-label-lg uppercase tracking-wider transition-colors duration-state-change cursor-pointer ${
+                                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl font-headline text-label-lg uppercase tracking-wider transition-colors duration-state-change cursor-pointer ${
                                         data.role === "mitra"
                                             ? "bg-primary text-on-primary"
                                             : "bg-transparent text-on-surface-container-muted hover:text-on-surface"
