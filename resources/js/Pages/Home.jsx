@@ -84,9 +84,14 @@ export default function Home() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 h-20 flex items-center justify-between gap-4">
                     <Link
                         href="/"
-                        className="font-headline text-headline-md text-on-surface uppercase tracking-widest shrink-0"
+                        aria-label="Beranda O'BIKE"
+                        className="h-14 sm:h-16 w-44 sm:w-52 inline-flex items-center overflow-hidden shrink-0"
                     >
-                        O&apos;BIKE
+                        <img
+                            src="/images/logo-obike.jpg"
+                            alt="O'BIKE Logo"
+                            className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
+                        />
                     </Link>
 
                     {/* Desktop Centered Links */}
@@ -121,7 +126,7 @@ export default function Home() {
                     </nav>
 
                     {/* Right Actions */}
-                    <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                         <Link
                             href="/login"
                             aria-label="Masuk ke akun"

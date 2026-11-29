@@ -26,24 +26,23 @@ export default function Register() {
         <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
             {/* Minimal Top Header */}
             <header className="bg-surface border-b border-outline">
-                <div className="max-w-6xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
                     <Link
                         href="/"
-                        className="font-headline text-headline-md text-on-surface uppercase tracking-widest"
+                        aria-label="Kembali ke Beranda O'BIKE"
+                        className="h-14 sm:h-16 w-44 sm:w-52 inline-flex items-center overflow-hidden shrink-0"
                     >
-                        O&apos;BIKE
+                        <img
+                            src="/images/logo-obike.jpg"
+                            alt="O'BIKE Logo"
+                            className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
+                        />
                     </Link>
 
                     <nav
                         aria-label="Navigasi pendaftaran"
-                        className="flex items-center gap-4 sm:gap-6"
+                        className="flex items-center shrink-0"
                     >
-                        <Link
-                            href="/"
-                            className="min-h-[44px] inline-flex items-center font-headline text-label-md sm:text-label-lg text-on-surface-muted hover:text-on-surface transition-colors uppercase"
-                        >
-                            KEMBALI KE BERANDA
-                        </Link>
                         <Link
                             href="/login"
                             className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full border border-outline bg-surface-card font-headline text-label-md sm:text-label-lg text-on-surface hover:bg-surface-container transition-colors uppercase"
