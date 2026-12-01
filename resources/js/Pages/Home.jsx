@@ -85,12 +85,12 @@ export default function Home() {
                     <Link
                         href="/"
                         aria-label="Beranda O'BIKE"
-                        className="h-14 sm:h-16 w-44 sm:w-52 inline-flex items-center overflow-hidden shrink-0"
+                        className="h-12 sm:h-14 inline-flex items-center shrink-0"
                     >
                         <img
                             src="/images/logo-obike.jpg"
                             alt="O'BIKE Logo"
-                            className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
+                            className="h-full w-auto object-contain mix-blend-multiply"
                         />
                     </Link>
 
@@ -233,11 +233,11 @@ export default function Home() {
                 >
                     <div className="rounded-xl overflow-hidden bg-surface-container border border-outline">
                         <div className="relative flex flex-col md:block">
-                            <div className="relative w-full h-60 sm:h-80 md:h-[480px] lg:h-[520px]">
+                            <div className="relative w-full">
                                 <img
-                                    src="https://lh3.googleusercontent.com/aida/ALJJyrC_0rK1N0Bv1i2c5kWvm2q3Dn8kLcyDo2jQUVLxlounP6oJzlsGs-_p6w5wvaZ09980e0C9Fr_j2Cm--zI2zzEsNB9EzkEvLy9w52gQiw239yMOvB4s39CoZ-By0UOSxkHyFvhu-tg8vO7B9h86BySI28appQlEs7Q3u2VBBUALibmWbGbvMThAD9y1qfg06FqoPnQkO31UFQSxbuWj-cK6xEsRtAsyXekVxCqLSKkD2oTHY3XzgA-9I0E"
-                                    alt="Sepeda gravel terparkir di jalan pesisir saat matahari terbenam dengan helm di bangku kayu"
-                                    className="w-full h-full object-cover object-center"
+                                    src="/images/sepeda_home.jpg"
+                                    alt="Sepeda OBike"
+                                    className="w-full h-auto md:h-[480px] lg:h-[520px] object-contain md:object-cover object-center block"
                                 />
                                 <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-surface/90 via-surface/65 to-transparent pointer-events-none" />
                             </div>
@@ -281,11 +281,11 @@ export default function Home() {
                                 href="#armada"
                                 className="group flex flex-col h-full bg-surface-container rounded-xl p-4 border border-outline/60 transition-transform duration-state-change hover:-translate-y-0.5"
                             >
-                                <div className="aspect-square rounded-lg overflow-hidden mb-4 bg-surface-card">
+                                <div className="aspect-[4/3] rounded-lg overflow-hidden mb-4 bg-surface-card flex items-center justify-center">
                                     <img
                                         src={cat.image}
                                         alt={cat.label}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter"
+                                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-surface-enter"
                                     />
                                 </div>
                                 <span className="font-headline text-label-md sm:text-label-lg text-on-surface-container uppercase text-center mt-auto">
@@ -313,18 +313,17 @@ export default function Home() {
                                     key={bike.name}
                                     className="flex flex-col bg-surface-card border border-outline rounded-xl overflow-hidden"
                                 >
-                                    <div className="relative aspect-[4/3] bg-surface-container">
+                                    <div className="relative aspect-[4/3] bg-surface-container flex items-center justify-center">
                                         <img
                                             src={bike.image}
                                             alt={bike.name}
-                                            className="w-full h-full object-cover"
+                                            className="w-full h-full object-contain"
                                         />
                                         <span
-                                            className={`absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
-                                                isAvailable
-                                                    ? "bg-status-available-bg text-status-available-text"
-                                                    : "bg-status-occupied-bg text-status-occupied-text"
-                                            }`}
+                                            className={`absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider ${isAvailable
+                                                ? "bg-status-available-bg text-status-available-text"
+                                                : "bg-status-occupied-bg text-status-occupied-text"
+                                                }`}
                                         >
                                             {bike.status}
                                         </span>
@@ -348,11 +347,10 @@ export default function Home() {
 
                                         <Link
                                             href="/register"
-                                            className={`w-full min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-full font-headline text-label-md uppercase tracking-wider transition-colors ${
-                                                isAvailable
-                                                    ? "bg-primary text-on-primary hover:bg-sage-hover"
-                                                    : "bg-surface-container text-on-surface-muted pointer-events-none"
-                                            }`}
+                                            className={`w-full min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-full font-headline text-label-md uppercase tracking-wider transition-colors ${isAvailable
+                                                ? "bg-primary text-on-primary hover:bg-sage-hover"
+                                                : "bg-surface-container text-on-surface-muted pointer-events-none"
+                                                }`}
                                         >
                                             {isAvailable
                                                 ? "SEWA SEKARANG"
