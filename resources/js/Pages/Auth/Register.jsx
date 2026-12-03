@@ -382,7 +382,7 @@ export default function Register() {
             errors[field]
                 ? "border-status-occupied-text focus:border-status-occupied-text focus:ring-status-occupied-text"
                 : "border-outline focus:border-sage focus:ring-sage"
-        } ${bgClass} text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-1 focus:outline-none`;
+        } ${bgClass} text-body-md font-normal text-on-surface placeholder:text-on-surface-muted focus:ring-1 focus:outline-none`;
 
     return (
         <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
@@ -408,11 +408,11 @@ export default function Register() {
                             <div className="space-y-1.5">
                                 <h2
                                     id="incomplete-popup-title"
-                                    className="font-headline text-label-lg text-on-surface uppercase"
+                                    className="font-display text-headline-md font-semibold tracking-tight text-on-surface"
                                 >
                                     DATA BELUM LENGKAP
                                 </h2>
-                                <p className="font-body text-body-sm text-on-surface-muted">
+                                <p className="font-body text-body-sm font-normal text-on-surface-muted">
                                     Masih ada kolom wajib yang belum diisi.
                                     Mohon lengkapi data berikut terlebih dahulu:
                                 </p>
@@ -440,7 +440,7 @@ export default function Register() {
                             <button
                                 type="button"
                                 onClick={() => closeIncompleteModal(true)}
-                                className="min-h-[44px] px-6 py-2.5 rounded-full bg-primary text-on-primary hover:bg-sage-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage font-headline text-label-md uppercase cursor-pointer"
+                                className="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage font-headline text-label-lg cursor-pointer"
                             >
                                 LENGKAPI DATA
                             </button>
@@ -471,11 +471,11 @@ export default function Register() {
                             <div className="space-y-1.5">
                                 <h2
                                     id="phone-popup-title"
-                                    className="font-headline text-label-lg text-on-surface uppercase"
+                                    className="font-display text-headline-md font-semibold tracking-tight text-on-surface"
                                 >
-                                    FORMAT NOMOR HP TIDAK VALID
+                                    Format Nomor HP Tidak Valid
                                 </h2>
-                                <p className="font-body text-body-sm text-on-surface-muted">
+                                <p className="font-body text-body-sm font-normal text-on-surface-muted">
                                     {phoneModal.message}
                                 </p>
                             </div>
@@ -506,7 +506,7 @@ export default function Register() {
                             <button
                                 type="button"
                                 onClick={() => closePhoneModal(true)}
-                                className="min-h-[44px] px-6 py-2.5 rounded-full bg-primary text-on-primary hover:bg-sage-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage font-headline text-label-md uppercase cursor-pointer"
+                                className="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage font-headline text-label-lg cursor-pointer"
                             >
                                 PERBAIKI NOMOR
                             </button>
@@ -537,11 +537,11 @@ export default function Register() {
                             <div className="space-y-1.5">
                                 <h2
                                     id="password-popup-title"
-                                    className="font-headline text-label-lg text-on-surface uppercase"
+                                    className="font-display text-headline-md font-semibold tracking-tight text-on-surface"
                                 >
-                                    SYARAT KATA SANDI BELUM TERPENUHI
+                                    Syarat Kata Sandi Belum Terpenuhi
                                 </h2>
-                                <p className="font-body text-body-sm text-on-surface-muted">
+                                <p className="font-body text-body-sm font-normal text-on-surface-muted">
                                     Demi keamanan akun O&apos;BIKE Anda, kata
                                     sandi belum memenuhi kriteria berikut:
                                 </p>
@@ -586,9 +586,9 @@ export default function Register() {
                             <button
                                 type="button"
                                 onClick={closePasswordModal}
-                                className="min-h-[44px] px-6 py-2.5 rounded-full bg-primary text-on-primary hover:bg-sage-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage font-headline text-label-md uppercase cursor-pointer"
+                                className="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage font-headline text-label-lg cursor-pointer"
                             >
-                                MENGERTI
+                                Mengerti
                             </button>
                         </div>
                     </div>
@@ -603,8 +603,10 @@ export default function Register() {
                         className="h-14 sm:h-16 w-44 sm:w-52 inline-flex items-center overflow-hidden shrink-0"
                     >
                         <img
-                            src="/images/logo-obike.jpg"
+                            src="/images/logo-obike.png"
                             alt="O'BIKE Logo"
+                            width="2048"
+                            height="2048"
                             className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
                         />
                     </Link>
@@ -615,9 +617,9 @@ export default function Register() {
                     >
                         <Link
                             href="/login"
-                            className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full border border-outline bg-surface-card font-headline text-label-md sm:text-label-lg text-on-surface hover:bg-surface-container transition-colors uppercase"
+                            className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-lg border border-outline bg-surface-card font-headline text-label-lg text-on-surface hover:bg-surface-container transition-colors"
                         >
-                            MASUK
+                            Masuk
                         </Link>
                     </nav>
                 </div>
@@ -631,14 +633,16 @@ export default function Register() {
                                 <img
                                     src="/images/sepeda_register.jpg"
                                     alt="Sepeda kota bersandar di dinding krem hangat dengan cahaya pagi"
+                                    width="382"
+                                    height="512"
                                     className="w-full h-full object-cover"
                                 />
                             </div>
                             <div className="space-y-2 pt-1">
-                                <h1 className="font-headline text-headline-md text-on-surface-container uppercase">
-                                    BERGABUNG BERSAMA O&apos;BIKE
+                                <h1 className="font-display text-headline-md md:text-headline-lg font-semibold tracking-tight text-on-surface-container">
+                                    Bergabung Bersama O&apos;BIKE
                                 </h1>
-                                <p className="font-body text-body-md text-on-surface-muted text-pretty">
+                                <p className="font-body text-body-md font-normal text-on-surface-container-muted text-pretty">
                                     Nikmati akses mudah ke ratusan sepeda
                                     terawat dari mitra lokal terpercaya, atau
                                     kelola penyewaan armada Anda secara
@@ -706,39 +710,39 @@ export default function Register() {
                         )}
 
                         <div className="mb-7">
-                            <p className="font-body text-label-md text-on-surface-muted mb-2.5">
+                            <p className="font-body text-label-md font-medium text-on-surface mb-2.5">
                                 Daftar sebagai:
                             </p>
                             <div
                                 role="tablist"
                                 aria-label="Pilih jenis akun"
-                                className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-2xl bg-surface-container border border-outline overflow-hidden"
+                                className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-xl bg-surface-container border border-outline overflow-hidden"
                             >
                                 <button
                                     type="button"
                                     role="tab"
                                     aria-selected={data.role === "penyewa"}
                                     onClick={() => handleRoleChange("penyewa")}
-                                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl font-headline text-label-lg uppercase tracking-wider transition-colors duration-state-change cursor-pointer ${
+                                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-lg font-headline text-label-lg transition-colors duration-state-change cursor-pointer ${
                                         data.role === "penyewa"
                                             ? "bg-primary text-on-primary"
                                             : "bg-transparent text-on-surface-container-muted hover:text-on-surface"
                                     }`}
                                 >
-                                    PENYEWA SEPEDA
+                                    Penyewa Sepeda
                                 </button>
                                 <button
                                     type="button"
                                     role="tab"
                                     aria-selected={data.role === "mitra"}
                                     onClick={() => handleRoleChange("mitra")}
-                                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl font-headline text-label-lg uppercase tracking-wider transition-colors duration-state-change cursor-pointer ${
+                                    className={`w-full min-h-[44px] px-4 py-2.5 rounded-lg font-headline text-label-lg transition-colors duration-state-change cursor-pointer ${
                                         data.role === "mitra"
                                             ? "bg-primary text-on-primary"
                                             : "bg-transparent text-on-surface-container-muted hover:text-on-surface"
                                     }`}
                                 >
-                                    MITRA PEMILIK RENTAL
+                                    Mitra Pemilik Rental
                                 </button>
                             </div>
                         </div>
@@ -838,7 +842,7 @@ export default function Register() {
                                                 )
                                             }
                                             placeholder="81234567890"
-                                            className="w-full min-w-0 px-3 py-2.5 border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-0 focus:outline-none"
+                                            className="w-full min-w-0 px-3 py-2.5 border-0 bg-transparent text-body-md font-normal text-on-surface placeholder:text-on-surface-muted focus:ring-0 focus:outline-none"
                                         />
                                     </div>
                                     {errors.no_hp && (
@@ -981,8 +985,8 @@ export default function Register() {
                                         >
                                             storefront
                                         </span>
-                                        <span className="font-headline text-label-lg text-on-surface uppercase">
-                                            INFORMASI USAHA RENTAL
+                                        <span className="font-title text-title-md text-on-surface">
+                                            Informasi Usaha Rental
                                         </span>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1064,11 +1068,11 @@ export default function Register() {
                                 <button
                                     type="submit"
                                     disabled={isBusy}
-                                    className="w-full min-h-[48px] px-7 py-3 rounded-full bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change ease-state-change uppercase tracking-wider cursor-pointer"
+                                    className="w-full min-h-[48px] px-7 py-3 rounded-lg bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change ease-state-change cursor-pointer"
                                 >
                                     <span className="font-headline text-label-lg">
                                         {isBusy
-                                            ? "MEMPROSES..."
+                                            ? "Memproses..."
                                             : "DAFTAR SEKARANG"}
                                     </span>
                                 </button>

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use Inertia\Inertia;
+use App\Http\Controllers\KatalogController;
 
 
 Route::get('/', fn() => Inertia::render('Home'));
@@ -38,4 +39,5 @@ Route::middleware('auth')->group(function () {
             return Inertia::render('Dashboard/Admin');
         })->name('admin.dashboard');
     });
+    Route::get('/katalog', [KatalogController::class, 'index'])->name('katalog.index');
 });

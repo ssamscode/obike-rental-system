@@ -4,32 +4,54 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Sepeda extends Model
 {
     use HasFactory;
 
-    protected $table = 'sepeda';
+    protected $table = 'sepedas';
 
     protected $fillable = [
         'mitra_id',
+        'kode_unit',
         'nama_sepeda',
         'jenis',
         'spesifikasi',
         'tarif_per_jam',
-        'foto',
+        'lokasi_rental',
+        'foto_url',
         'status',
     ];
 
-    // Relasi: Sepeda dimiliki oleh satu Mitra (User)
-    public function mitra()
+    protected $appends = [
+        'is_available',
+        'status_label',
+    ];
+
+    public function mitra(): BelongsTo
     {
         return $this->belongsTo(User::class, 'mitra_id');
     }
 
-    // Relasi: Satu Sepeda bisa memiliki banyak riwayat Booking
-    public function booking()
+    /**
+     * Menentukan apakah unit sepeda bisa disewa saat ini.
+     */
+    public function getIsAvailableAttribute(): bool
     {
-        return $this->hasMany(Booking::class, 'sepeda_id');
+        return $this->status === 'tersedia';
+    }
+
+    /**
+     * Label status yang mudah dibaca pengguna pada kartu katalog.
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'tersedia' => 'Tersedia',
+            'dibooking' => 'Sudah Dibooking',
+            'tidak_tersedia' => 'Tidak Tersedia',
+            default => 'Tidak Tersedia',
+        };
     }
 }

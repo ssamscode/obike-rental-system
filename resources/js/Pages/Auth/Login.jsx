@@ -29,8 +29,10 @@ export default function Login() {
                         className="h-14 sm:h-16 w-44 sm:w-52 inline-flex items-center overflow-hidden shrink-0"
                     >
                         <img
-                            src="/images/logo-obike.jpg"
+                            src="/images/logo-obike.png"
                             alt="O'BIKE Logo"
+                            width="2048"
+                            height="2048"
                             className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
                         />
                     </Link>
@@ -41,9 +43,9 @@ export default function Login() {
                     >
                         <Link
                             href="/register"
-                            className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full border border-outline bg-surface-card font-headline text-label-md sm:text-label-lg text-on-surface hover:bg-surface-container transition-colors uppercase"
+                            className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-lg border border-outline bg-surface-card font-headline text-label-lg text-on-surface hover:bg-surface-container transition-colors"
                         >
-                            DAFTAR
+                            Daftar
                         </Link>
                     </nav>
                 </div>
@@ -52,10 +54,10 @@ export default function Login() {
             <main className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
                 <div className="w-full max-w-md bg-surface-card border border-outline rounded-xl p-6 sm:p-8 lg:p-10 space-y-6">
                     <div className="space-y-1.5">
-                        <h1 className="font-headline text-headline-md text-on-surface uppercase">
-                            MASUK AKUN O&apos;BIKE
+                        <h1 className="font-display text-headline-md md:text-headline-lg font-semibold tracking-tight text-on-surface">
+                            Masuk Akun O&apos;BIKE
                         </h1>
-                        <p className="font-body text-body-md text-on-surface-muted">
+                        <p className="font-body text-body-md font-normal text-on-surface-muted">
                             Masuk menggunakan email dan kata sandi akun Anda.
                         </p>
                     </div>
@@ -108,7 +110,12 @@ export default function Login() {
                                     setData("email", e.target.value)
                                 }
                                 placeholder="nama@email.com"
-                                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-sage focus:ring-1 focus:ring-sage focus:outline-none"
+                                aria-invalid={Boolean(errors.email)}
+                                className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border ${
+                                    errors.email
+                                        ? "border-status-occupied-text focus:border-status-occupied-text focus:ring-status-occupied-text"
+                                        : "border-outline focus:border-sage focus:ring-sage"
+                                } bg-surface text-body-md font-normal text-on-surface placeholder:text-on-surface-muted focus:ring-1 focus:outline-none`}
                             />
                             {errors.email && (
                                 <span className="text-xs text-status-occupied-text font-medium">
@@ -130,7 +137,12 @@ export default function Login() {
                                         setData("password", e.target.value)
                                     }
                                     placeholder="Masukkan kata sandi"
-                                    className="w-full min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-lg border border-outline bg-surface text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-sage focus:ring-1 focus:ring-sage focus:outline-none"
+                                    aria-invalid={Boolean(errors.password)}
+                                    className={`w-full min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-lg border ${
+                                        errors.password
+                                            ? "border-status-occupied-text focus:border-status-occupied-text focus:ring-status-occupied-text"
+                                            : "border-outline focus:border-sage focus:ring-sage"
+                                    } bg-surface text-body-md font-normal text-on-surface placeholder:text-on-surface-muted focus:ring-1 focus:outline-none`}
                                 />
                                 <button
                                     type="button"
@@ -178,10 +190,10 @@ export default function Login() {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full min-h-[48px] px-7 py-3 rounded-full bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change uppercase tracking-wider cursor-pointer"
+                            className="w-full min-h-[48px] px-7 py-3 rounded-lg bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change cursor-pointer"
                         >
                             <span className="font-headline text-label-lg">
-                                {processing ? "MEMPROSES..." : "MASUK"}
+                                {processing ? "Memproses..." : "Masuk"}
                             </span>
                         </button>
                     </form>

@@ -3,20 +3,20 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-    <title>O'BIKE — Rental Sepeda</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title inertia>O'BIKE | Rental Sepeda</title>
 
-    <!-- Google Fonts & Material Symbols -->
+    <!-- Google Fonts (Castoro & Plus Jakarta Sans) & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
         rel="stylesheet">
 
-    <!-- Tailwind CDN + Konfigurasi Design System Baru -->
+    <!-- Tailwind CDN + Konfigurasi Design System -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script>
         tailwind.config = {
@@ -65,37 +65,38 @@
                         'page-margin': '24px',
                     },
                     fontFamily: {
-                        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'serif-editorial': ['"Castoro"', 'serif'],
+                        'display': ['"Castoro"', 'serif'],
                         'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
                         'title': ['"Plus Jakarta Sans"', 'sans-serif'],
-                        'body': ['"Inter"', 'sans-serif'],
-                        'label': ['"Inter"', 'sans-serif'],
-                        'price': ['"Inter"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'price': ['"Plus Jakarta Sans"', 'sans-serif'],
                     },
                     fontSize: {
                         'display-lg': ['44px', {
-                            lineHeight: '52px',
-                            letterSpacing: '0.5px',
-                            fontWeight: '700'
+                            lineHeight: '50px',
+                            letterSpacing: '-0.02em',
+                            fontWeight: '600'
                         }],
-                        'display-lg-mobile': ['30px', {
+                        'display-lg-mobile': ['32px', {
                             lineHeight: '38px',
-                            letterSpacing: '0.25px',
-                            fontWeight: '700'
+                            letterSpacing: '-0.015em',
+                            fontWeight: '600'
                         }],
-                        'headline-lg': ['28px', {
+                        'headline-lg': ['30px', {
                             lineHeight: '36px',
-                            letterSpacing: '1.5px',
-                            fontWeight: '700'
+                            letterSpacing: '-0.02em',
+                            fontWeight: '600'
                         }],
-                        'headline-md': ['20px', {
+                        'headline-md': ['22px', {
                             lineHeight: '28px',
-                            letterSpacing: '1.2px',
+                            letterSpacing: '-0.015em',
                             fontWeight: '600'
                         }],
                         'title-md': ['16px', {
                             lineHeight: '24px',
-                            letterSpacing: '0.5px',
+                            letterSpacing: '-0.01em',
                             fontWeight: '600'
                         }],
                         'body-lg': ['16px', {
@@ -113,14 +114,14 @@
                             letterSpacing: '0px',
                             fontWeight: '400'
                         }],
-                        'label-lg': ['13px', {
-                            lineHeight: '18px',
-                            letterSpacing: '1.2px',
+                        'label-lg': ['14px', {
+                            lineHeight: '20px',
+                            letterSpacing: '0.01em',
                             fontWeight: '600'
                         }],
-                        'label-md': ['12px', {
-                            lineHeight: '16px',
-                            letterSpacing: '0.5px',
+                        'label-md': ['13px', {
+                            lineHeight: '18px',
+                            letterSpacing: '0em',
                             fontWeight: '500'
                         }],
                         'price-md': ['15px', {
@@ -154,6 +155,7 @@
             vertical-align: middle;
         }
     </style>
+
 
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
