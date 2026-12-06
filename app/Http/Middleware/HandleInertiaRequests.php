@@ -27,6 +27,7 @@ class HandleInertiaRequests extends Middleware
                     'role',
                     'nama_rental',
                     'alamat_lokasi',
+                    'avatar_url',
                 ]),
             ],
             'flash' => [

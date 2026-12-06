@@ -166,13 +166,16 @@ export default function KatalogIndex({
                             titik parkir terdekat dan mulai perjalanan Anda.
                         </p>
 
-                        {/* Clean Integrated Search & Filter Bar */}
+                        {/* Clean Integrated Search Bar */}
                         <form
                             onSubmit={handleSearchSubmit}
-                            className="bg-surface-card p-2 rounded-xl border border-outline shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm max-w-2xl mx-auto"
+                            className="bg-surface-card p-2 rounded-xl border border-outline focus-within:border-sage focus-within:ring-1 focus-within:ring-sage shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm max-w-2xl mx-auto transition-colors"
                         >
-                            <div className="flex items-center flex-1 px-3 py-2">
-                                <span className="material-symbols-outlined text-on-surface-muted mr-3 text-xl">
+                            <div className="flex items-center flex-1 min-h-[44px] px-3 py-1.5 gap-2.5">
+                                <span
+                                    className="material-symbols-outlined text-on-surface-muted text-xl shrink-0"
+                                    aria-hidden="true"
+                                >
                                     search
                                 </span>
                                 <input
@@ -180,33 +183,35 @@ export default function KatalogIndex({
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari nama sepeda, kode unit, atau lokasi parkir..."
+                                    aria-label="Cari nama sepeda, kode unit, atau lokasi parkir"
                                     className="w-full text-body-md text-on-surface placeholder-on-surface-muted/70 bg-transparent border-none focus:ring-0 p-0"
                                 />
-                            </div>
-                            <div className="hidden sm:block w-px h-7 bg-surface-divider" />
-                            <div className="flex items-center px-3 py-2 sm:w-48">
-                                <span className="material-symbols-outlined text-on-surface-muted mr-2 text-lg">
-                                    pedal_bike
-                                </span>
-                                <select
-                                    value={selectedJenis}
-                                    onChange={(e) =>
-                                        handleJenisChange(e.target.value)
-                                    }
-                                    className="w-full text-body-md text-on-surface bg-transparent border-none focus:ring-0 p-0 cursor-pointer"
-                                >
-                                    {jenisList.map((jenis) => (
-                                        <option key={jenis} value={jenis}>
-                                            {jenis === "Semua"
-                                                ? "Semua Tipe"
-                                                : jenis}
-                                        </option>
-                                    ))}
-                                </select>
+                                {search && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSearch("");
+                                            applyFilters(
+                                                "",
+                                                selectedJenis,
+                                                hanyaTersedia,
+                                            );
+                                        }}
+                                        aria-label="Hapus kata kunci pencarian"
+                                        className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+                                    >
+                                        <span
+                                            className="material-symbols-outlined text-[18px]"
+                                            aria-hidden="true"
+                                        >
+                                            close
+                                        </span>
+                                    </button>
+                                )}
                             </div>
                             <button
                                 type="submit"
-                                className="bg-primary hover:bg-sage-hover text-on-primary text-body-md font-medium px-6 py-3 rounded-lg transition-colors duration-state-change cursor-pointer"
+                                className="min-h-[44px] bg-primary hover:bg-sage-hover text-on-primary text-body-md font-medium px-6 py-2.5 rounded-lg transition-colors duration-state-change shrink-0 cursor-pointer"
                             >
                                 Cari Unit
                             </button>

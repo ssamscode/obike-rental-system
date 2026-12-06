@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Sepeda extends Model
 {
@@ -19,6 +20,8 @@ class Sepeda extends Model
         'jenis',
         'spesifikasi',
         'tarif_per_jam',
+        'min_durasi_jam',
+        'max_durasi_jam',
         'lokasi_rental',
         'foto_url',
         'status',
@@ -29,9 +32,23 @@ class Sepeda extends Model
         'status_label',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'tarif_per_jam' => 'integer',
+            'min_durasi_jam' => 'integer',
+            'max_durasi_jam' => 'integer',
+        ];
+    }
+
     public function mitra(): BelongsTo
     {
         return $this->belongsTo(User::class, 'mitra_id');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'sepeda_id');
     }
 
     /**
