@@ -1,5 +1,6 @@
 import React from "react";
 import { useForm } from "@inertiajs/react";
+import LocationPickerMap from "../Maps/LocationPickerMap";
 
 const normalizeLocalPhone = (raw) => {
     let digits = String(raw ?? "").replace(/\D/g, "");
@@ -19,6 +20,9 @@ export default function BiodataSection({ user }) {
             no_hp: normalizeLocalPhone(user?.no_hp || ""),
             nama_rental: user?.nama_rental || "",
             alamat_lokasi: user?.alamat_lokasi || "",
+            alamat_mitra: user?.alamat_mitra || user?.alamat_lokasi || "",
+            latitude: user?.latitude ?? "",
+            longitude: user?.longitude ?? "",
         });
 
     const handleSubmit = (e) => {
@@ -132,10 +136,18 @@ export default function BiodataSection({ user }) {
                 </div>
 
                 {isMitra && (
-                    <div className="rounded-xl bg-surface-container/60 border border-outline p-4 sm:p-5 space-y-4">
-                        <p className="font-title text-title-md text-on-surface">
-                            Informasi Usaha Rental (Mitra)
-                        </p>
+                    <div className="rounded-xl bg-surface-container/60 border border-outline p-4 sm:p-5 space-y-5">
+                        <div className="space-y-1">
+                            <p className="font-title text-title-md text-on-surface">
+                                Alamat &amp; Titik Lokasi Utama Mitra
+                            </p>
+                            <p className="text-xs text-on-surface-muted">
+                                Titik lokasi utama ini akan otomatis menjadi
+                                lokasi bawaan saat Anda menambahkan unit sepeda
+                                baru.
+                            </p>
+                        </div>
+
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <label className="flex flex-col gap-1.5">
                                 <span className="text-label-md font-medium text-on-surface">
@@ -159,7 +171,7 @@ export default function BiodataSection({ user }) {
                             </label>
                             <label className="flex flex-col gap-1.5">
                                 <span className="text-label-md font-medium text-on-surface">
-                                    Alamat Lokasi Pengambilan
+                                    Nama Lokasi / Area Utama
                                 </span>
                                 <input
                                     type="text"
@@ -172,6 +184,7 @@ export default function BiodataSection({ user }) {
                                         );
                                         clearErrors("alamat_lokasi");
                                     }}
+                                    placeholder="Contoh: Gerbang Utama Kampus / Jl. Bathin Alam"
                                     className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-outline bg-surface-card text-body-md text-on-surface focus:border-sage focus:ring-1 focus:ring-sage focus:outline-none"
                                 />
                                 {errors.alamat_lokasi && (
@@ -180,7 +193,38 @@ export default function BiodataSection({ user }) {
                                     </span>
                                 )}
                             </label>
+                            <label className="flex flex-col gap-1.5 sm:col-span-2">
+                                <span className="text-label-md font-medium text-on-surface">
+                                    Alamat Lengkap Garasi / Toko Mitra
+                                </span>
+                                <textarea
+                                    rows={2}
+                                    value={data.alamat_mitra}
+                                    onChange={(e) =>
+                                        setData("alamat_mitra", e.target.value)
+                                    }
+                                    placeholder="Masukkan alamat lengkap beserta patokan tempat pengambilan sepeda..."
+                                    className="w-full px-3.5 py-2.5 rounded-lg border border-outline bg-surface-card text-body-md text-on-surface focus:border-sage focus:ring-1 focus:ring-sage focus:outline-none"
+                                />
+                            </label>
                         </div>
+
+                        <LocationPickerMap
+                            latitude={data.latitude}
+                            longitude={data.longitude}
+                            label="Pin Lokasi Utama Mitra (GPS / Geser Pin)"
+                            onChange={({ latitude, longitude, alamat }) => {
+                                setData((prev) => ({
+                                    ...prev,
+                                    latitude,
+                                    longitude,
+                                    alamat_mitra:
+                                        alamat && !prev.alamat_mitra
+                                            ? alamat
+                                            : alamat || prev.alamat_mitra,
+                                }));
+                            }}
+                        />
                     </div>
                 )}
 

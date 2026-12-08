@@ -1,24 +1,37 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
+import UserAvatarMenu from "../Components/UserAvatarMenu";
+
+const formatRupiah = (amount) =>
+    new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+    }).format(Number(amount || 0));
 
 const CATEGORIES = [
     {
         label: "Sepeda Gunung",
+        jenis: "Mountain Bike (MTB)",
         subtitle: "Jalur tanjakan & tanah",
         image: "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=800&q=80",
     },
     {
         label: "Sepeda Lipat",
+        jenis: "Sepeda Lipat",
         subtitle: "Ringkas untuk komuter",
         image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80",
     },
     {
         label: "Sepeda Kota",
+        jenis: "City Bike",
         subtitle: "Santai di jalur aspal",
         image: "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=800&q=80",
     },
     {
         label: "Sepeda Listrik",
+        jenis: "Sepeda Listrik",
         subtitle: "Bantuan kayuh elektrik",
         image: "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=800&q=80",
     },
@@ -26,34 +39,38 @@ const CATEGORIES = [
 
 const SAMPLE_BIKES = [
     {
-        name: "Polygon Monarch 5",
+        nama_sepeda: "Polygon Monarch 5",
+        jenis: "Mountain Bike (MTB)",
         partner: "Contoh Mitra: VeloHub Sudirman",
-        price: "Rp 15.000",
-        status: "Tersedia",
+        tarif_per_jam: 15000,
+        status_label: "Tersedia",
         available: true,
         image: "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=800&q=80",
     },
     {
-        name: "FoldLite Urban 16",
+        nama_sepeda: "FoldLite Urban 16",
+        jenis: "Sepeda Lipat",
         partner: "Contoh Mitra: Dago Bike Rental",
-        price: "Rp 12.000",
-        status: "Tersedia",
+        tarif_per_jam: 12000,
+        status_label: "Tersedia",
         available: true,
         image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80",
     },
     {
-        name: "Classic Cruiser Olive",
+        nama_sepeda: "Classic Cruiser Olive",
+        jenis: "City Bike",
         partner: "Contoh Mitra: Bengkel Ride",
-        price: "Rp 10.000",
-        status: "Tersedia",
+        tarif_per_jam: 10000,
+        status_label: "Tersedia",
         available: true,
         image: "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=800&q=80",
     },
     {
-        name: "E-Glide Commuter X",
+        nama_sepeda: "E-Glide Commuter X",
+        jenis: "Sepeda Listrik",
         partner: "Contoh Mitra: VeloHub Sudirman",
-        price: "Rp 22.000",
-        status: "Sedang Disewa",
+        tarif_per_jam: 22000,
+        status_label: "Sedang Disewa",
         available: false,
         image: "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=800&q=80",
     },
@@ -82,8 +99,21 @@ const SERVICE_STEPS = [
     },
 ];
 
-export default function Home() {
+export default function Home({ featuredBikes = [] }) {
+    const { auth } = usePage().props;
+    const user = auth?.user || null;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    const hasLiveFleet = Array.isArray(featuredBikes) && featuredBikes.length > 0;
+    const displayedBikes = hasLiveFleet ? featuredBikes : SAMPLE_BIKES;
+
+    const dashboardHref = user ? `/${user.role}/dashboard` : "/login";
+    const dashboardLabel =
+        user?.role === "mitra"
+            ? "Dashboard Mitra"
+            : user?.role === "admin"
+              ? "Dashboard Admin"
+              : "Dashboard";
 
     useEffect(() => {
         if (!mobileMenuOpen) {
@@ -149,32 +179,46 @@ export default function Home() {
                     </nav>
 
                     <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                        <Link
-                            href="/login"
-                            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border border-outline bg-surface-card font-headline text-label-lg text-on-surface hover:bg-surface-container transition-colors duration-state-change"
-                        >
-                            Masuk
-                        </Link>
+                        {user ? (
+                            <>
+                                <Link
+                                    href={dashboardHref}
+                                    className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full border border-outline bg-surface-card font-headline text-label-md text-on-surface hover:bg-surface-container transition-colors duration-state-change"
+                                >
+                                    {dashboardLabel}
+                                </Link>
+                                <UserAvatarMenu user={user} />
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    href="/login"
+                                    className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border border-outline bg-surface-card font-headline text-label-lg text-on-surface hover:bg-surface-container transition-colors duration-state-change"
+                                >
+                                    Masuk
+                                </Link>
 
-                        <Link
-                            href="/register"
-                            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors duration-state-change font-headline text-label-lg"
-                        >
-                            Daftar Akun
-                        </Link>
+                                <Link
+                                    href="/register"
+                                    className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors duration-state-change font-headline text-label-lg"
+                                >
+                                    Daftar Akun
+                                </Link>
 
-                        <Link
-                            href="/login"
-                            aria-label="Masuk ke akun"
-                            className="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded-full text-on-surface hover:bg-surface-container transition-colors duration-state-change"
-                        >
-                            <span
-                                className="material-symbols-outlined text-[22px]"
-                                aria-hidden="true"
-                            >
-                                person
-                            </span>
-                        </Link>
+                                <Link
+                                    href="/login"
+                                    aria-label="Masuk ke akun"
+                                    className="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded-full text-on-surface hover:bg-surface-container transition-colors duration-state-change"
+                                >
+                                    <span
+                                        className="material-symbols-outlined text-[22px]"
+                                        aria-hidden="true"
+                                    >
+                                        person
+                                    </span>
+                                </Link>
+                            </>
+                        )}
 
                         <button
                             type="button"
@@ -232,18 +276,39 @@ export default function Home() {
                                 Jadi Mitra
                             </Link>
                             <div className="pt-3 mt-2 border-t border-outline flex flex-col gap-2">
-                                <Link
-                                    href="/register"
-                                    className="w-full inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors duration-state-change font-headline text-label-lg"
-                                >
-                                    Daftar Akun
-                                </Link>
-                                <Link
-                                    href="/login"
-                                    className="w-full inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-outline bg-surface-card text-on-surface hover:bg-surface-container transition-colors duration-state-change font-headline text-label-lg"
-                                >
-                                    Masuk
-                                </Link>
+                                {user ? (
+                                    <>
+                                        <Link
+                                            href={dashboardHref}
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="w-full inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors duration-state-change font-headline text-label-lg"
+                                        >
+                                            {dashboardLabel}
+                                        </Link>
+                                        <Link
+                                            href="/profile"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="w-full inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-outline bg-surface-card text-on-surface hover:bg-surface-container transition-colors duration-state-change font-headline text-label-lg"
+                                        >
+                                            Pengaturan Profil
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Link
+                                            href="/register"
+                                            className="w-full inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors duration-state-change font-headline text-label-lg"
+                                        >
+                                            Daftar Akun
+                                        </Link>
+                                        <Link
+                                            href="/login"
+                                            className="w-full inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-outline bg-surface-card text-on-surface hover:bg-surface-container transition-colors duration-state-change font-headline text-label-lg"
+                                        >
+                                            Masuk
+                                        </Link>
+                                    </>
+                                )}
                             </div>
                         </nav>
                     </div>
@@ -278,17 +343,17 @@ export default function Home() {
                                     dengan tarif per jam yang jelas sejak awal.
                                 </p>
                                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                                    <a
-                                        href="#armada"
+                                    <Link
+                                        href="/katalog"
                                         className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors duration-state-change font-headline text-label-lg"
                                     >
                                         Lihat Katalog Sepeda
-                                    </a>
+                                    </Link>
                                     <Link
-                                        href="/register"
+                                        href={user ? dashboardHref : "/register"}
                                         className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-outline bg-surface-card text-on-surface hover:bg-surface-divider transition-colors duration-state-change font-headline text-label-lg"
                                     >
-                                        Daftar Sekarang
+                                        {user ? dashboardLabel : "Daftar Sekarang"}
                                     </Link>
                                 </div>
                             </div>
@@ -314,9 +379,9 @@ export default function Home() {
 
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
                         {CATEGORIES.map((cat) => (
-                            <a
+                            <Link
                                 key={cat.label}
-                                href="#armada"
+                                href={`/katalog?jenis=${encodeURIComponent(cat.jenis)}`}
                                 className="group flex flex-col h-full bg-surface-container rounded-lg p-3.5 sm:p-4 border border-outline transition-colors duration-state-change hover:border-sage"
                             >
                                 <div className="aspect-[4/3] rounded-md overflow-hidden mb-3.5 bg-surface-card flex items-center justify-center">
@@ -335,7 +400,7 @@ export default function Home() {
                                 <span className="font-body text-body-sm font-normal text-on-surface-container-muted mt-0.5">
                                     {cat.subtitle}
                                 </span>
-                            </a>
+                            </Link>
                         ))}
                     </div>
                 </section>
@@ -347,83 +412,101 @@ export default function Home() {
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-5 border-b border-outline">
                         <div className="space-y-1.5">
                             <h2 className="font-display text-headline-md md:text-headline-lg font-semibold tracking-tight text-on-surface">
-                                Pratinjau armada dan tarif per jam
+                                {hasLiveFleet
+                                    ? "Armada aktif dan tarif per jam"
+                                    : "Pratinjau armada dan tarif per jam"}
                             </h2>
                             <p className="font-body text-body-md font-normal text-on-surface-muted max-w-2xl">
-                                Contoh tampilan unit dan tarif dari mitra lokal.
-                                Masuk ke akun Anda untuk melihat daftar unit
-                                aktif di katalog.
+                                {hasLiveFleet
+                                    ? "Unit sepeda asli dari mitra rental O'BIKE dengan ketersediaan waktu nyata. Pilih unit dan langsung lanjutkan pemesanan."
+                                    : "Contoh tampilan unit dan tarif dari mitra lokal. Buka katalog untuk melihat daftar unit aktif."}
                             </p>
                         </div>
                         <Link
-                            href="/login"
+                            href="/katalog"
                             className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-outline bg-surface-card text-on-surface hover:bg-surface-container transition-colors duration-state-change font-headline text-label-lg self-start md:self-auto shrink-0"
                         >
-                            Masuk ke Katalog
+                            Jelajahi Katalog Lengkap
                         </Link>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                        {SAMPLE_BIKES.map((bike) => (
-                            <article
-                                key={bike.name}
-                                className="flex flex-col bg-surface-card border border-outline rounded-xl overflow-hidden"
-                            >
-                                <div className="relative aspect-[4/3] bg-surface-container flex items-center justify-center">
-                                    <img
-                                        src={bike.image}
-                                        alt={bike.name}
-                                        width="800"
-                                        height="600"
-                                        loading="lazy"
-                                        className="w-full h-full object-cover"
-                                    />
-                                    <span
-                                        className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                            bike.available
-                                                ? "bg-status-available-bg text-status-available-text"
-                                                : "bg-status-occupied-bg text-status-occupied-text"
-                                        }`}
-                                    >
-                                        {bike.status}
-                                    </span>
-                                </div>
+                        {displayedBikes.map((bike) => {
+                            const rentHref = bike.id
+                                ? `/booking/create?sepeda_id=${bike.id}`
+                                : `/katalog?jenis=${encodeURIComponent(bike.jenis || "")}`;
 
-                                <div className="p-4 flex-1 flex flex-col justify-between gap-4">
-                                    <div>
-                                        <h3 className="font-title text-title-md text-on-surface-card">
-                                            {bike.name}
-                                        </h3>
-                                        <p className="font-body text-body-sm font-normal text-on-surface-muted mt-0.5">
-                                            {bike.partner}
-                                        </p>
-                                        <p className="font-price text-price-md text-on-surface mt-2 tabular-nums">
-                                            {bike.price}{" "}
-                                            <span className="font-normal text-body-sm text-on-surface-muted">
-                                                / jam
-                                            </span>
-                                        </p>
+                            return (
+                                <article
+                                    key={bike.id || bike.nama_sepeda}
+                                    className="flex flex-col bg-surface-card border border-outline rounded-xl overflow-hidden"
+                                >
+                                    <div className="relative aspect-[4/3] bg-surface-container flex items-center justify-center">
+                                        <img
+                                            src={bike.image}
+                                            alt={bike.nama_sepeda}
+                                            width="800"
+                                            height="600"
+                                            loading="lazy"
+                                            className="w-full h-full object-cover"
+                                        />
+                                        <span
+                                            className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                                bike.available
+                                                    ? "bg-status-available-bg text-status-available-text"
+                                                    : "bg-status-occupied-bg text-status-occupied-text"
+                                            }`}
+                                        >
+                                            {bike.status_label}
+                                        </span>
                                     </div>
 
-                                    {bike.available ? (
-                                        <Link
-                                            href="/register"
-                                            className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors font-headline text-label-lg"
-                                        >
-                                            Sewa Sekarang
-                                        </Link>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            disabled
-                                            className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-surface-container text-on-surface-container-muted font-headline text-label-lg"
-                                        >
-                                            Sedang Disewa
-                                        </button>
-                                    )}
-                                </div>
-                            </article>
-                        ))}
+                                    <div className="p-4 flex-1 flex flex-col justify-between gap-4">
+                                        <div>
+                                            <h3 className="font-title text-title-md text-on-surface-card">
+                                                {bike.nama_sepeda}
+                                            </h3>
+                                            <p className="font-body text-body-sm font-normal text-on-surface-muted mt-0.5 truncate">
+                                                {bike.partner}
+                                            </p>
+                                            {bike.lokasi_rental && (
+                                                <p className="font-body text-xs text-on-surface-muted mt-1 flex items-center gap-1 truncate">
+                                                    <span className="material-symbols-outlined text-[14px] text-primary">
+                                                        location_on
+                                                    </span>
+                                                    <span className="truncate">
+                                                        {bike.lokasi_rental}
+                                                    </span>
+                                                </p>
+                                            )}
+                                            <p className="font-price text-price-md text-on-surface mt-2 tabular-nums">
+                                                {formatRupiah(bike.tarif_per_jam)}{" "}
+                                                <span className="font-normal text-body-sm text-on-surface-muted">
+                                                    / jam
+                                                </span>
+                                            </p>
+                                        </div>
+
+                                        {bike.available ? (
+                                            <Link
+                                                href={rentHref}
+                                                className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover transition-colors font-headline text-label-lg"
+                                            >
+                                                Sewa Sekarang
+                                            </Link>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                disabled
+                                                className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-surface-container text-on-surface-container-muted font-headline text-label-lg"
+                                            >
+                                                {bike.status_label || "Tidak Tersedia"}
+                                            </button>
+                                        )}
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
                 </section>
 

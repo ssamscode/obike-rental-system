@@ -122,9 +122,24 @@ class AuthController extends Controller
 
         RateLimiter::clear($throttleKey);
 
+        if ($request->user() && $request->user()->is_active === false) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors([
+                'email' => 'Akun Anda sedang dinonaktifkan oleh administrator. Hubungi dukungan O\'BIKE.',
+            ])->onlyInput('email');
+        }
+
         $request->session()->regenerate();
 
         $role = $request->user()?->role ?? 'penyewa';
+        $intended = $request->session()->pull('url.intended');
+
+        if (is_string($intended) && $this->isSafeIntendedUrlForRole($intended, $role)) {
+            return redirect()->to($intended);
+        }
 
         return redirect()->to($this->dashboardRouteForRole($role));
     }
@@ -168,6 +183,29 @@ class AuthController extends Controller
         }
 
         return '+62' . $digits;
+    }
+
+    private function isSafeIntendedUrlForRole(string $url, string $role): bool
+    {
+        $path = parse_url($url, PHP_URL_PATH) ?: '';
+
+        if ($path === '' || str_starts_with($path, '/login') || str_starts_with($path, '/register')) {
+            return false;
+        }
+
+        if (str_starts_with($path, '/admin/') && $role !== 'admin') {
+            return false;
+        }
+
+        if (str_starts_with($path, '/mitra/') && $role !== 'mitra') {
+            return false;
+        }
+
+        if (str_starts_with($path, '/penyewa/') && $role !== 'penyewa') {
+            return false;
+        }
+
+        return str_starts_with($path, '/booking') || str_starts_with($path, '/katalog');
     }
 
     private function dashboardRouteForRole(string $role): string

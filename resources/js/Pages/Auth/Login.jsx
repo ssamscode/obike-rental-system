@@ -124,12 +124,28 @@ export default function Login() {
                             )}
                         </label>
 
-                        <label className="flex flex-col gap-1.5">
-                            <span className="font-body text-label-md text-on-surface font-medium">
-                                Kata Sandi
-                            </span>
+                        <div className="flex flex-col gap-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <label
+                                    htmlFor="login-password-input"
+                                    className="font-body text-label-md text-on-surface font-medium"
+                                >
+                                    Kata Sandi
+                                </label>
+                                <Link
+                                    href={
+                                        data.email
+                                            ? `/forgot-password?email=${encodeURIComponent(data.email)}`
+                                            : "/forgot-password"
+                                    }
+                                    className="font-body text-xs font-semibold text-sage-deep hover:underline"
+                                >
+                                    Lupa kata sandi?
+                                </Link>
+                            </div>
                             <div className="relative">
                                 <input
+                                    id="login-password-input"
                                     type={showPassword ? "text" : "password"}
                                     autoComplete="current-password"
                                     value={data.password}
@@ -171,7 +187,7 @@ export default function Login() {
                                     {errors.password}
                                 </span>
                             )}
-                        </label>
+                        </div>
 
                         <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
                             <input

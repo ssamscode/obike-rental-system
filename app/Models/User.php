@@ -19,13 +19,20 @@ class User extends Authenticatable
         'password',
         'no_hp',
         'role',
+        'is_active',
+        'is_verified_mitra',
         'nama_rental',
         'alamat_lokasi',
+        'alamat_mitra',
+        'latitude',
+        'longitude',
+        'rekening_mitra',
         'avatar_path',
     ];
 
     protected $appends = [
         'avatar_url',
+        'google_maps_url',
     ];
 
     protected $hidden = [
@@ -38,6 +45,10 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'is_verified_mitra' => 'boolean',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 
@@ -65,5 +76,18 @@ class User extends Authenticatable
         }
 
         return Storage::disk('public')->url($this->avatar_path);
+    }
+
+    public function getGoogleMapsUrlAttribute(): ?string
+    {
+        if ($this->latitude === null || $this->longitude === null) {
+            return null;
+        }
+
+        return sprintf(
+            'https://www.google.com/maps/dir/?api=1&destination=%s,%s',
+            $this->latitude,
+            $this->longitude
+        );
     }
 }

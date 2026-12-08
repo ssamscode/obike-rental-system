@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
-import UserAvatarMenu, { RoundAvatar } from "../../Components/UserAvatarMenu";
+import { RoundAvatar } from "../../Components/UserAvatarMenu";
+import AppNavbar from "../../Components/AppNavbar";
 import AvatarSection from "../../Components/Profile/AvatarSection";
 import BiodataSection from "../../Components/Profile/BiodataSection";
 import SecuritySection from "../../Components/Profile/SecuritySection";
@@ -45,42 +46,7 @@ export default function ProfileSettings({
             <Head title="Pengaturan Profil | O'BIKE" />
 
             <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
-                <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-outline">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-                        <Link
-                            href="/"
-                            aria-label="Beranda O'BIKE"
-                            className="h-14 sm:h-16 w-40 sm:w-48 inline-flex items-center overflow-hidden shrink-0"
-                        >
-                            <img
-                                src="/images/logo-obike.png"
-                                alt="O'BIKE Logo"
-                                width="2048"
-                                height="2048"
-                                className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
-                            />
-                        </Link>
-
-                        <nav
-                            aria-label="Navigasi pengaturan profil"
-                            className="flex items-center gap-4 sm:gap-6"
-                        >
-                            <Link
-                                href="/katalog"
-                                className="font-headline text-label-lg text-on-surface-muted hover:text-on-surface transition-colors"
-                            >
-                                Katalog
-                            </Link>
-                            <Link
-                                href="/booking"
-                                className="font-headline text-label-lg text-on-surface-muted hover:text-on-surface transition-colors"
-                            >
-                                Pesanan Saya
-                            </Link>
-                            <UserAvatarMenu user={user} />
-                        </nav>
-                    </div>
-                </header>
+                <AppNavbar />
 
                 <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-6">
                     <div className="space-y-1">

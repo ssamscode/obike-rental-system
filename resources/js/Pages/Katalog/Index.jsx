@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
+import AppNavbar from "../../Components/AppNavbar";
+import CatalogFleetMap from "../../Components/Maps/CatalogFleetMap";
 
 export default function KatalogIndex({
     auth,
@@ -14,6 +16,40 @@ export default function KatalogIndex({
     const [hanyaTersedia, setHanyaTersedia] = useState(
         Boolean(filters.hanya_tersedia),
     );
+    const [guideModalOpen, setGuideModalOpen] = useState(false);
+    const [showFleetMap, setShowFleetMap] = useState(false);
+
+    const currentUser = auth?.user || null;
+    const isMitra = currentUser?.role === "mitra";
+    const isAdmin = currentUser?.role === "admin";
+    const isPreviewMode = isMitra || isAdmin;
+
+    useEffect(() => {
+        if (!guideModalOpen) return undefined;
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") {
+                setGuideModalOpen(false);
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [guideModalOpen]);
+
+    const parkingLocations = useMemo(() => {
+        const unique = Array.from(
+            new Set(
+                (sepedas || [])
+                    .map((item) => item?.lokasi_parkir)
+                    .filter(Boolean),
+            ),
+        );
+        if (unique.length > 0) return unique.slice(0, 6);
+        return [
+            "Gerbang Utama Kampus",
+            "Perpustakaan Pusat",
+            "Alun-Alun Kota",
+        ];
+    }, [sepedas]);
 
     const applyFilters = (nextSearch, nextJenis, nextTersedia) => {
         router.get(
@@ -60,14 +96,9 @@ export default function KatalogIndex({
     };
 
     const handleSewaClick = (sepeda) => {
-        if (!sepeda.is_available) return;
+        if (!sepeda.is_available || isPreviewMode) return;
 
-        if (!auth?.user) {
-            router.visit("/login");
-            return;
-        }
-
-        // Terhubung ke modul SB-05 (Booking Sepeda)
+        // Laravel auth middleware preserves url.intended automatically for guests
         router.visit(`/booking/create?sepeda_id=${sepeda.id}`);
     };
 
@@ -76,82 +107,74 @@ export default function KatalogIndex({
             <Head title="Katalog Armada Sepeda — O'BIKE" />
 
             <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
-                {/* 1. Sticky Glass Navbar */}
-                <header className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-outline">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-                        {/* Brand Logo */}
-                        {/* Brand Logo */}
-                        <Link
-                            href="/"
-                            aria-label="Kembali ke Beranda O'BIKE"
-                            className="h-14 sm:h-16 w-44 sm:w-52 inline-flex items-center overflow-hidden shrink-0"
+                <AppNavbar
+                    extraActions={
+                        <button
+                            type="button"
+                            onClick={() => setGuideModalOpen(true)}
+                            aria-label="Buka Panduan dan Titik Parkir"
+                            title="Panduan & Titik Parkir"
+                            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline bg-surface-card text-on-surface-muted hover:text-primary hover:border-primary/40 hover:bg-surface-container transition-colors"
                         >
-                            <img
-                                src="/images/logo-obike.png"
-                                alt="O'BIKE Logo"
-                                className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
-                            />
-                        </Link>
-
-                        {/* Center Navigation Links */}
-                        <nav className="hidden md:flex items-center gap-gutter-xl text-body-md font-medium text-on-surface-muted">
-                            <Link
-                                href="/katalog"
-                                className="text-primary font-semibold border-b-2 border-primary pb-1"
-                            >
-                                Katalog
-                            </Link>
-                            <a
-                                href="#cara-kerja"
-                                className="hover:text-on-surface transition-colors duration-state-change"
-                            >
-                                Cara Kerja
-                            </a>
-                            <a
-                                href="#titik-parkir"
-                                className="hover:text-on-surface transition-colors duration-state-change"
-                            >
-                                Titik Parkir
-                            </a>
-                            <a
-                                href="#bantuan"
-                                className="hover:text-on-surface transition-colors duration-state-change"
-                            >
-                                Bantuan
-                            </a>
-                        </nav>
-
-                        {/* Auth Actions */}
-                        <div className="flex items-center gap-3 shrink-0">
-                            {auth?.user ? (
-                                <Link
-                                    href={`/${auth.user.role}/dashboard`}
-                                    className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full bg-primary hover:bg-sage-hover text-on-primary font-headline text-label-md sm:text-label-lg transition-colors shadow-sm"
-                                >
-                                    Dashboard ({auth.user.name})
-                                </Link>
-                            ) : (
-                                <>
-                                    <Link
-                                        href="/login"
-                                        className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full border border-outline bg-surface-card font-headline text-label-md sm:text-label-lg text-on-surface hover:bg-surface-container transition-colors uppercase"
-                                    >
-                                        MASUK
-                                    </Link>
-                                    <Link
-                                        href="/register"
-                                        className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full bg-primary hover:bg-sage-hover text-on-primary font-headline text-label-md sm:text-label-lg transition-colors uppercase shadow-sm"
-                                    >
-                                        DAFTAR
-                                    </Link>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </header>
+                            <span className="material-symbols-outlined text-[20px]">
+                                help
+                            </span>
+                        </button>
+                    }
+                />
 
                 {/* Main Content Area */}
-                <main className="flex-grow max-w-7xl mx-auto w-full px-page-margin py-12 md:py-section">
+                <main className="flex-grow max-w-7xl mx-auto w-full px-page-margin py-10 md:py-14">
+                    {isPreviewMode && (
+                        <div
+                            role="status"
+                            className="mb-8 rounded-2xl border border-primary/25 bg-surface-container/70 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                            <div className="flex items-start gap-3">
+                                <span
+                                    className="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5"
+                                    aria-hidden="true"
+                                >
+                                    visibility
+                                </span>
+                                <p className="text-body-sm text-on-surface leading-relaxed">
+                                    {isMitra ? (
+                                        <>
+                                            <strong className="font-semibold">
+                                                Mode Pratinjau Mitra
+                                            </strong>{" "}
+                                            &mdash; Anda sedang melihat tampilan
+                                            katalog publik seperti yang dilihat
+                                            pelanggan. Untuk mengelola unit
+                                            Anda, kembali ke Dashboard Mitra.
+                                        </>
+                                    ) : (
+                                        <>
+                                            <strong className="font-semibold">
+                                                Mode Pratinjau Admin
+                                            </strong>{" "}
+                                            &mdash; Pemesanan dinonaktifkan
+                                            untuk akun administrator.
+                                        </>
+                                    )}
+                                </p>
+                            </div>
+                            <Link
+                                href={
+                                    isMitra
+                                        ? "/mitra/dashboard"
+                                        : "/admin/dashboard"
+                                }
+                                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-lg bg-primary hover:bg-sage-hover text-on-primary text-xs font-semibold transition-colors shrink-0 self-start sm:self-center"
+                            >
+                                <span>
+                                    {isMitra
+                                        ? "Kembali ke Dashboard Mitra"
+                                        : "Kembali ke Dashboard Admin"}
+                                </span>
+                            </Link>
+                        </div>
+                    )}
                     {/* 2. Editorial Hero & Search Section */}
                     <section className="max-w-3xl mx-auto text-center mb-12">
                         <p className="text-label-lg uppercase text-primary mb-3">
@@ -228,11 +251,10 @@ export default function KatalogIndex({
                                     setHanyaTersedia(false);
                                     applyFilters(search, "Semua", false);
                                 }}
-                                className={`px-4 py-2 rounded-full text-label-md transition duration-state-change cursor-pointer ${
-                                    selectedJenis === "Semua" && !hanyaTersedia
+                                className={`px-4 py-2 rounded-full text-label-md transition duration-state-change cursor-pointer ${selectedJenis === "Semua" && !hanyaTersedia
                                         ? "bg-primary text-on-primary shadow-xs"
                                         : "bg-surface-card border border-outline text-on-surface-muted hover:border-primary hover:text-on-surface"
-                                }`}
+                                    }`}
                             >
                                 Semua Unit
                             </button>
@@ -240,18 +262,16 @@ export default function KatalogIndex({
                             <button
                                 type="button"
                                 onClick={handleTersediaToggle}
-                                className={`px-4 py-2 rounded-full text-label-md transition duration-state-change cursor-pointer inline-flex items-center gap-1.5 ${
-                                    hanyaTersedia
+                                className={`px-4 py-2 rounded-full text-label-md transition duration-state-change cursor-pointer inline-flex items-center gap-1.5 ${hanyaTersedia
                                         ? "bg-primary text-on-primary shadow-xs"
                                         : "bg-surface-card border border-outline text-on-surface-muted hover:border-primary hover:text-on-surface"
-                                }`}
+                                    }`}
                             >
                                 <span
-                                    className={`w-1.5 h-1.5 rounded-full ${
-                                        hanyaTersedia
+                                    className={`w-1.5 h-1.5 rounded-full ${hanyaTersedia
                                             ? "bg-status-available-bg"
                                             : "bg-primary"
-                                    }`}
+                                        }`}
                                 />
                                 Tersedia Sekarang
                             </button>
@@ -267,11 +287,10 @@ export default function KatalogIndex({
                                             onClick={() =>
                                                 handleJenisChange(jenis)
                                             }
-                                            className={`px-4 py-2 rounded-full text-label-md transition duration-state-change cursor-pointer ${
-                                                isActive
+                                            className={`px-4 py-2 rounded-full text-label-md transition duration-state-change cursor-pointer ${isActive
                                                     ? "bg-primary text-on-primary shadow-xs"
                                                     : "bg-surface-card border border-outline text-on-surface-muted hover:border-primary hover:text-on-surface"
-                                            }`}
+                                                }`}
                                         >
                                             {jenis}
                                         </button>
@@ -279,26 +298,55 @@ export default function KatalogIndex({
                                 })}
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                             <p className="text-label-md text-on-surface-muted">
                                 Menampilkan{" "}
                                 <span className="font-semibold text-on-surface">
                                     {sepedas.length} unit sepeda
                                 </span>
                             </p>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setShowFleetMap((prev) => !prev)
+                                }
+                                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${showFleetMap
+                                        ? "bg-primary text-on-primary border-primary"
+                                        : "bg-surface-card border-outline text-on-surface hover:border-primary hover:text-primary"
+                                    }`}
+                            >
+                                <span className="material-symbols-outlined text-[16px]">
+                                    {showFleetMap ? "map" : "location_on"}
+                                </span>
+                                <span>
+                                    {showFleetMap
+                                        ? "Tutup Peta Persebaran"
+                                        : "Lihat Peta Persebaran Unit"}
+                                </span>
+                            </button>
                             {(search ||
                                 selectedJenis !== "Semua" ||
                                 hanyaTersedia) && (
-                                <button
-                                    type="button"
-                                    onClick={handleResetFilters}
-                                    className="text-label-md font-semibold text-primary underline hover:text-sage-hover cursor-pointer"
-                                >
-                                    Reset
-                                </button>
-                            )}
+                                    <button
+                                        type="button"
+                                        onClick={handleResetFilters}
+                                        className="text-label-md font-semibold text-primary underline hover:text-sage-hover cursor-pointer"
+                                    >
+                                        Reset
+                                    </button>
+                                )}
                         </div>
                     </section>
+
+                    {showFleetMap && (
+                        <section className="mb-8">
+                            <CatalogFleetMap
+                                sepedas={sepedas}
+                                isPreviewMode={isPreviewMode}
+                                currentUser={currentUser}
+                            />
+                        </section>
+                    )}
 
                     {/* 4. Dynamic 3-Column Bicycle Grid */}
                     {sepedas.length === 0 ? (
@@ -331,26 +379,23 @@ export default function KatalogIndex({
                                 return (
                                     <article
                                         key={sepeda.id}
-                                        className={`bg-surface-card rounded-xl border border-outline overflow-hidden flex flex-col justify-between transition-all duration-surface-enter ${
-                                            tersedia
-                                                ? "group hover:shadow-[0_12px_36px_rgb(84,99,76,0.12)]"
-                                                : "opacity-90"
-                                        }`}
+                                        className="group bg-surface-card rounded-xl border border-outline overflow-hidden flex flex-col justify-between transition-all duration-surface-enter hover:shadow-[0_12px_36px_rgb(84,99,76,0.12)]"
                                     >
                                         <div>
-                                            {/* Image Container */}
-                                            <div className="relative aspect-[4/3] bg-surface-container overflow-hidden">
+                                            {/* Image Container — clickable for all statuses */}
+                                            <Link
+                                                href={`/katalog/${sepeda.id}`}
+                                                aria-label={`Lihat detail dan spesifikasi ${sepeda.nama_sepeda}`}
+                                                className="block relative aspect-[4/3] bg-surface-container overflow-hidden"
+                                            >
                                                 <img
                                                     src={
+                                                        sepeda.display_foto_url ||
                                                         sepeda.foto_url ||
                                                         "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80"
                                                     }
                                                     alt={sepeda.nama_sepeda}
-                                                    className={`w-full h-full object-cover transition-transform duration-500 ${
-                                                        tersedia
-                                                            ? "group-hover:scale-105"
-                                                            : "grayscale contrast-90"
-                                                    }`}
+                                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                 />
 
                                                 {/* Top Left Category Pill */}
@@ -379,19 +424,28 @@ export default function KatalogIndex({
                                                         </span>
                                                     )}
                                                 </div>
-                                            </div>
+
+                                                {/* Subtle Floating Inspect Pill on Hover */}
+                                                <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                                                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-card/95 backdrop-blur-sm border border-outline text-xs font-semibold text-on-surface shadow-sm">
+                                                        <span className="material-symbols-outlined text-[15px] text-primary">
+                                                            visibility
+                                                        </span>
+                                                        Lihat Detail &amp; Spek
+                                                    </span>
+                                                </div>
+                                            </Link>
 
                                             {/* Card Details */}
                                             <div className="p-gutter-lg">
                                                 <div className="flex items-start justify-between gap-gutter-sm mb-2">
-                                                    <h2
-                                                        className={`font-title text-title-md ${
-                                                            tersedia
-                                                                ? "text-on-surface-card"
-                                                                : "text-on-surface-muted"
-                                                        }`}
-                                                    >
-                                                        {sepeda.nama_sepeda}
+                                                    <h2 className="font-title text-title-md text-on-surface-card">
+                                                        <Link
+                                                            href={`/katalog/${sepeda.id}`}
+                                                            className="hover:text-primary transition-colors"
+                                                        >
+                                                            {sepeda.nama_sepeda}
+                                                        </Link>
                                                     </h2>
                                                     <span className="text-label-md text-on-surface-muted bg-surface px-2.5 py-1 rounded-sm border border-outline shrink-0">
                                                         #{sepeda.kode_unit}
@@ -404,7 +458,8 @@ export default function KatalogIndex({
                                                         <span className="material-symbols-outlined text-base text-primary">
                                                             location_on
                                                         </span>
-                                                        {sepeda.lokasi_rental}
+                                                        {sepeda.lokasi_parkir ||
+                                                            sepeda.lokasi_rental}
                                                     </span>
                                                 </div>
 
@@ -423,11 +478,10 @@ export default function KatalogIndex({
                                                     Tarif Sewa
                                                 </p>
                                                 <p
-                                                    className={`font-price text-price-md ${
-                                                        tersedia
+                                                    className={`font-price text-price-md ${tersedia
                                                             ? "text-on-surface"
                                                             : "text-on-surface-muted"
-                                                    }`}
+                                                        }`}
                                                 >
                                                     Rp{" "}
                                                     {formatRupiah(
@@ -440,33 +494,62 @@ export default function KatalogIndex({
                                                 </p>
                                             </div>
 
-                                            {/* Tombol Sewa: Otomatis Nonaktif jika status != tersedia */}
-                                            <button
-                                                type="button"
-                                                disabled={!tersedia}
-                                                aria-disabled={!tersedia}
-                                                onClick={() =>
-                                                    handleSewaClick(sepeda)
-                                                }
-                                                className={
-                                                    tersedia
-                                                        ? "bg-primary hover:bg-sage-hover text-on-primary text-body-md font-medium px-5 py-2.5 rounded-lg transition-colors duration-state-change flex items-center gap-1.5 cursor-pointer"
-                                                        : "bg-surface-container text-on-surface-container-muted text-body-md font-medium px-5 py-2.5 rounded-lg cursor-not-allowed select-none flex items-center gap-1.5"
-                                                }
-                                            >
-                                                <span>
-                                                    {tersedia
-                                                        ? "Sewa Sekarang"
-                                                        : isDibooking
-                                                          ? "Sedang Disewa"
-                                                          : "Tidak Tersedia"}
-                                                </span>
-                                                {tersedia && (
-                                                    <span className="material-symbols-outlined text-base">
-                                                        arrow_forward
+                                            {/* Tombol Aksi Sadar Peran (RBAC) */}
+                                            {isMitra &&
+                                                Number(sepeda.mitra_id) ===
+                                                Number(currentUser?.id) ? (
+                                                <Link
+                                                    href="/mitra/dashboard"
+                                                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-primary/40 bg-primary/10 hover:bg-primary/15 text-primary text-body-sm font-semibold transition-colors"
+                                                >
+                                                    <span
+                                                        className="material-symbols-outlined text-[16px]"
+                                                        aria-hidden="true"
+                                                    >
+                                                        tune
                                                     </span>
-                                                )}
-                                            </button>
+                                                    <span>
+                                                        Unit Anda &bull; Kelola
+                                                    </span>
+                                                </Link>
+                                            ) : isPreviewMode ? (
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    aria-disabled="true"
+                                                    title="Akun Mitra dan Admin tidak dapat melakukan pemesanan penyewaan sepeda."
+                                                    className="bg-surface-container text-on-surface-container-muted border border-outline text-xs font-semibold px-4 py-2.5 rounded-lg cursor-not-allowed select-none"
+                                                >
+                                                    Khusus Akun Penyewa
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    disabled={!tersedia}
+                                                    aria-disabled={!tersedia}
+                                                    onClick={() =>
+                                                        handleSewaClick(sepeda)
+                                                    }
+                                                    className={
+                                                        tersedia
+                                                            ? "bg-primary hover:bg-sage-hover text-on-primary text-body-md font-medium px-5 py-2.5 rounded-lg transition-colors duration-state-change flex items-center gap-1.5 cursor-pointer"
+                                                            : "bg-surface-container text-on-surface-container-muted text-body-md font-medium px-5 py-2.5 rounded-lg cursor-not-allowed select-none flex items-center gap-1.5"
+                                                    }
+                                                >
+                                                    <span>
+                                                        {tersedia
+                                                            ? "Sewa Sekarang"
+                                                            : isDibooking
+                                                                ? "Sedang Disewa"
+                                                                : "Tidak Tersedia"}
+                                                    </span>
+                                                    {tersedia && (
+                                                        <span className="material-symbols-outlined text-base">
+                                                            arrow_forward
+                                                        </span>
+                                                    )}
+                                                </button>
+                                            )}
                                         </div>
                                     </article>
                                 );
@@ -507,12 +590,13 @@ export default function KatalogIndex({
                                     </Link>
                                 </li>
                                 <li>
-                                    <a
-                                        href="#titik-parkir"
-                                        className="hover:text-primary transition-colors duration-state-change"
+                                    <button
+                                        type="button"
+                                        onClick={() => setGuideModalOpen(true)}
+                                        className="hover:text-primary transition-colors duration-state-change text-left"
                                     >
                                         Titik Lokasi Rental
-                                    </a>
+                                    </button>
                                 </li>
                                 <li>
                                     <Link
@@ -527,32 +611,33 @@ export default function KatalogIndex({
 
                         <div>
                             <h3 className="text-label-lg uppercase text-on-surface mb-4">
-                                Bantuan &amp; Kebijakan
+                                Bantuan &amp; Akun
                             </h3>
                             <ul className="space-y-2.5 text-body-md text-on-surface-muted">
                                 <li>
-                                    <a
-                                        href="#cara-kerja"
-                                        className="hover:text-primary transition-colors duration-state-change"
+                                    <button
+                                        type="button"
+                                        onClick={() => setGuideModalOpen(true)}
+                                        className="hover:text-primary transition-colors duration-state-change text-left"
                                     >
                                         Panduan Penyewaan
-                                    </a>
+                                    </button>
                                 </li>
                                 <li>
-                                    <a
-                                        href="#bantuan"
+                                    <Link
+                                        href={auth?.user ? "/booking" : "/login"}
                                         className="hover:text-primary transition-colors duration-state-change"
                                     >
-                                        Syarat &amp; Ketentuan
-                                    </a>
+                                        {auth?.user ? "Pesanan Saya" : "Masuk Akun"}
+                                    </Link>
                                 </li>
                                 <li>
-                                    <a
-                                        href="#bantuan"
+                                    <Link
+                                        href="/"
                                         className="hover:text-primary transition-colors duration-state-change"
                                     >
-                                        Hubungi Dukungan
-                                    </a>
+                                        Beranda O&apos;BIKE
+                                    </Link>
                                 </li>
                             </ul>
                         </div>
@@ -564,6 +649,93 @@ export default function KatalogIndex({
                     </div>
                 </footer>
             </div>
+
+            {guideModalOpen && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="guide-modal-title"
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-sm"
+                    onClick={() => setGuideModalOpen(false)}
+                >
+                    <div
+                        className="w-full max-w-lg rounded-2xl border border-outline bg-surface-card p-6 shadow-xl space-y-5"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                                    Informasi Penyewaan
+                                </p>
+                                <h2
+                                    id="guide-modal-title"
+                                    className="font-display text-2xl text-on-surface mt-1"
+                                >
+                                    Panduan &amp; Titik Parkir
+                                </h2>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setGuideModalOpen(false)}
+                                aria-label="Tutup panduan"
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-outline bg-surface text-on-surface-muted hover:text-on-surface"
+                            >
+                                <span className="material-symbols-outlined text-[20px]">
+                                    close
+                                </span>
+                            </button>
+                        </div>
+
+                        <div className="space-y-2.5 text-sm text-on-surface-muted">
+                            <p className="font-semibold text-on-surface">
+                                Cara Menyewa di O&apos;BIKE:
+                            </p>
+                            <ol className="list-decimal list-inside space-y-1.5 leading-relaxed">
+                                <li>
+                                    Pilih unit berstatus{" "}
+                                    <strong className="text-on-surface">Tersedia</strong>{" "}
+                                    dan tentukan jadwal sewa Anda.
+                                </li>
+                                <li>
+                                    Selesaikan pembayaran otomatis via Midtrans Snap atau unggah bukti transfer manual.
+                                </li>
+                                <li>
+                                    Tunjukkan kode pesanan di titik parkir mitra untuk mengambil unit sepeda.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div className="rounded-xl border border-outline bg-surface p-4">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-muted mb-2.5">
+                                Titik Parkir &amp; Pengambilan Aktif
+                            </p>
+                            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-on-surface">
+                                {parkingLocations.map((loc) => (
+                                    <li
+                                        key={loc}
+                                        className="flex items-center gap-2"
+                                    >
+                                        <span className="material-symbols-outlined text-[16px] text-primary">
+                                            location_on
+                                        </span>
+                                        <span className="truncate">{loc}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setGuideModalOpen(false)}
+                                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-sage-hover text-on-primary text-sm font-semibold transition-colors"
+                            >
+                                Mengerti
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

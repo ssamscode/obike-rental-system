@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import UserAvatarMenu, { RoundAvatar } from "../../Components/UserAvatarMenu";
+import { RoundAvatar } from "../../Components/UserAvatarMenu";
+import AppNavbar from "../../Components/AppNavbar";
+import LocationViewerMap from "../../Components/Maps/LocationViewerMap";
 
 const BASE_DURATION_PRESETS = [1, 2, 3, 4, 6, 8, 12, 24];
 
@@ -185,7 +187,17 @@ export default function BookingCreate({
         return activeSchedules[activeSepeda.id] || [];
     }, [activeSchedules, activeSepeda]);
 
-    const isUnavailable = activeSepeda?.status === "tidak_tersedia";
+    const currentUser = auth?.user || null;
+    const isMitra = currentUser?.role === "mitra";
+    const isAdmin = currentUser?.role === "admin";
+    const isPreviewMode = isMitra || isAdmin;
+    const isOwnUnit =
+        isMitra && Number(activeSepeda?.mitra_id) === Number(currentUser?.id);
+    const isDibooking = activeSepeda?.status === "dibooking";
+    const isUnavailable = Boolean(
+        activeSepeda && activeSepeda.status !== "tersedia",
+    );
+    const isBookingLocked = isUnavailable || isPreviewMode;
     const statusBadge = getStatusBadgeConfig(activeSepeda?.status);
 
     const todayMinDate = useMemo(() => {
@@ -226,7 +238,7 @@ export default function BookingCreate({
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (!activeSepeda || isUnavailable) {
+        if (!activeSepeda || isBookingLocked) {
             return;
         }
 
@@ -261,42 +273,7 @@ export default function BookingCreate({
             />
 
             <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
-                <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-outline">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-                        <Link
-                            href="/"
-                            aria-label="Beranda O'BIKE"
-                            className="h-14 sm:h-16 w-40 sm:w-48 inline-flex items-center overflow-hidden shrink-0"
-                        >
-                            <img
-                                src="/images/logo-obike.png"
-                                alt="O'BIKE Logo"
-                                width="2048"
-                                height="2048"
-                                className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
-                            />
-                        </Link>
-
-                        <nav
-                            aria-label="Navigasi pemesanan"
-                            className="flex items-center gap-4 sm:gap-6"
-                        >
-                            <Link
-                                href="/katalog"
-                                className="font-headline text-label-lg text-on-surface-muted hover:text-on-surface transition-colors"
-                            >
-                                Katalog
-                            </Link>
-                            <Link
-                                href="/booking"
-                                className="font-headline text-label-lg text-on-surface-muted hover:text-on-surface transition-colors"
-                            >
-                                Pesanan Saya
-                            </Link>
-                            <UserAvatarMenu user={auth?.user} />
-                        </nav>
-                    </div>
-                </header>
+                <AppNavbar />
 
                 <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:py-10">
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -446,9 +423,8 @@ export default function BookingCreate({
                                                         >
                                                             location_on
                                                         </span>
-                                                        {
-                                                            activeSepeda.lokasi_rental
-                                                        }
+                                                        {activeSepeda.lokasi_parkir ||
+                                                            activeSepeda.lokasi_rental}
                                                     </p>
                                                 </div>
 
@@ -531,9 +507,9 @@ export default function BookingCreate({
                                         </section>
 
                                         {/* Kartu Lokasi Pengambilan & Informasi Mitra */}
-                                        <section className="bg-surface-card border border-outline rounded-xl p-6 space-y-4">
+                                        <section className="bg-surface-card border border-outline rounded-xl p-6 space-y-5">
                                             <h2 className="font-display text-headline-md font-semibold tracking-tight text-on-surface">
-                                                Lokasi Pengambilan &amp;
+                                                Titik Pengambilan Sepeda &amp;
                                                 Informasi Mitra
                                             </h2>
 
@@ -557,7 +533,8 @@ export default function BookingCreate({
                                                                 "Armada Resmi O'BIKE"}
                                                         </p>
                                                         <p className="text-body-sm text-on-surface-container-muted">
-                                                            {mitraInfo?.alamat_lokasi ||
+                                                            {activeSepeda.lokasi_parkir ||
+                                                                mitraInfo?.alamat_lokasi ||
                                                                 activeSepeda.lokasi_rental}
                                                         </p>
                                                         {mitraInfo?.no_hp && (
@@ -581,6 +558,35 @@ export default function BookingCreate({
                                                     Mitra Terdata
                                                 </span>
                                             </div>
+
+                                            <LocationViewerMap
+                                                latitude={
+                                                    activeSepeda.latitude ??
+                                                    mitraInfo?.latitude ??
+                                                    null
+                                                }
+                                                longitude={
+                                                    activeSepeda.longitude ??
+                                                    mitraInfo?.longitude ??
+                                                    null
+                                                }
+                                                lokasiParkir={
+                                                    activeSepeda.lokasi_parkir ||
+                                                    activeSepeda.lokasi_rental
+                                                }
+                                                mitraName={
+                                                    mitraInfo?.nama_rental ||
+                                                    mitraInfo?.name ||
+                                                    "Armada Resmi O'BIKE"
+                                                }
+                                                alamatLengkap={
+                                                    activeSepeda.alamat_lengkap ||
+                                                    mitraInfo?.alamat_mitra ||
+                                                    mitraInfo?.alamat_lokasi ||
+                                                    ""
+                                                }
+                                                ctaLabel="Cek Rute di Google Maps"
+                                            />
 
                                             {unitSchedules.length > 0 && (
                                                 <div className="rounded-xl bg-surface border border-outline p-4 space-y-2.5">
@@ -636,14 +642,68 @@ export default function BookingCreate({
                                 <section className="bg-surface-card border border-outline rounded-xl p-6 sm:p-7 space-y-5">
                                     <div className="pb-4 border-b border-outline">
                                         <h2 className="font-display text-headline-md font-semibold tracking-tight text-on-surface">
-                                            Hitung Biaya Sewa
+                                            {isPreviewMode
+                                                ? "Pratinjau Tarif & Sewa"
+                                                : isUnavailable
+                                                  ? "Status Ketersediaan Unit"
+                                                  : "Hitung Biaya Sewa"}
                                         </h2>
                                         <p className="text-body-sm text-on-surface-muted mt-1">
-                                            Atur waktu pengambilan dan durasi
-                                            untuk melihat total biaya secara
-                                            langsung.
+                                            {isPreviewMode
+                                                ? "Tampilan pratinjau kalkulasi biaya yang dilihat penyewa."
+                                                : isUnavailable
+                                                  ? "Pemesanan sementara dinonaktifkan untuk unit ini."
+                                                  : "Atur waktu pengambilan dan durasi untuk melihat total biaya secara langsung."}
                                         </p>
                                     </div>
+
+                                    {isPreviewMode && (
+                                        <div
+                                            role="status"
+                                            className="rounded-xl border border-primary/25 bg-surface-container/70 p-4 text-xs text-on-surface leading-relaxed space-y-2"
+                                        >
+                                            <p className="font-semibold flex items-center gap-1.5 text-primary">
+                                                <span className="material-symbols-outlined text-[18px]">
+                                                    visibility
+                                                </span>
+                                                {isMitra
+                                                    ? "Mode Pratinjau Mitra"
+                                                    : "Mode Pratinjau Admin"}
+                                            </p>
+                                            <p className="text-on-surface-muted">
+                                                {isMitra
+                                                    ? "Akun Mitra hanya dapat melihat pratinjau detail unit dan tidak dapat membuat pesanan sewa."
+                                                    : "Akun Admin hanya memiliki akses monitoring dan tidak dapat melakukan pemesanan."}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {!isPreviewMode && isUnavailable && (
+                                        <div
+                                            role="status"
+                                            className={`rounded-xl border p-4 text-xs leading-relaxed space-y-1.5 ${
+                                                isDibooking
+                                                    ? "border-amber-300 bg-amber-50 text-amber-950"
+                                                    : "border-status-occupied-text/25 bg-status-occupied-bg text-status-occupied-text"
+                                            }`}
+                                        >
+                                            <p className="font-semibold flex items-center gap-1.5">
+                                                <span className="material-symbols-outlined text-[18px]">
+                                                    {isDibooking
+                                                        ? "event_busy"
+                                                        : "build_circle"}
+                                                </span>
+                                                {isDibooking
+                                                    ? "Unit Sedang Disewa"
+                                                    : "Unit Tidak Tersedia"}
+                                            </p>
+                                            <p>
+                                                {isDibooking
+                                                    ? "Unit ini sedang disewa oleh pengguna lain. Anda tetap dapat melihat spesifikasi dan titik lokasinya di bawah, atau pilih unit serupa yang tersedia di katalog."
+                                                    : "Unit ini sedang dalam perawatan / tidak tersedia untuk disewa sementara waktu."}
+                                            </p>
+                                        </div>
+                                    )}
 
                                     <form
                                         id="booking-create-form"
@@ -651,6 +711,14 @@ export default function BookingCreate({
                                         noValidate
                                         className="space-y-5"
                                     >
+                                        <fieldset
+                                            disabled={isBookingLocked}
+                                            className={
+                                                isBookingLocked
+                                                    ? "space-y-5 opacity-60 pointer-events-none select-none"
+                                                    : "space-y-5"
+                                            }
+                                        >
                                         {(errors.waktu_mulai ||
                                             errors.sepeda_id) && (
                                             <div
@@ -915,29 +983,81 @@ export default function BookingCreate({
                                                 </span>
                                             </div>
                                         </div>
+                                        </fieldset>
 
-                                        <button
-                                            type="submit"
-                                            disabled={
-                                                processing ||
-                                                !activeSepeda ||
-                                                isUnavailable
-                                            }
-                                            className="w-full min-h-[48px] px-6 py-3 rounded-lg bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-headline text-label-lg cursor-pointer"
-                                        >
-                                            {processing
-                                                ? "Memproses Pesanan..."
-                                                : "Konfirmasi & Buat Pesanan"}
-                                        </button>
+                                        {isOwnUnit ? (
+                                            <Link
+                                                href="/mitra/dashboard"
+                                                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-primary/40 bg-primary/10 hover:bg-primary/15 text-primary transition-colors font-headline text-label-lg"
+                                            >
+                                                <span className="material-symbols-outlined text-[18px]">
+                                                    tune
+                                                </span>
+                                                <span>
+                                                    Unit Anda &bull; Kelola di
+                                                    Dashboard
+                                                </span>
+                                            </Link>
+                                        ) : isPreviewMode ? (
+                                            <button
+                                                type="button"
+                                                disabled
+                                                aria-disabled="true"
+                                                className="w-full min-h-[48px] px-6 py-3 rounded-lg bg-surface-container text-on-surface-container-muted border border-outline font-headline text-label-lg cursor-not-allowed"
+                                            >
+                                                Khusus Akun Penyewa
+                                            </button>
+                                        ) : isUnavailable ? (
+                                            <div className="space-y-2.5">
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    aria-disabled="true"
+                                                    className="w-full min-h-[48px] px-6 py-3 rounded-lg bg-surface-container text-on-surface-container-muted border border-outline font-headline text-label-lg cursor-not-allowed"
+                                                >
+                                                    {isDibooking
+                                                        ? "Unit Sedang Disewa"
+                                                        : "Tidak Tersedia"}
+                                                </button>
+                                                <Link
+                                                    href="/katalog?status=tersedia"
+                                                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-sage-hover text-on-primary transition-colors font-headline text-label-md"
+                                                >
+                                                    <span>
+                                                        Cari Unit Tersedia
+                                                        Lainnya
+                                                    </span>
+                                                    <span className="material-symbols-outlined text-[18px]">
+                                                        arrow_forward
+                                                    </span>
+                                                </Link>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <button
+                                                    type="submit"
+                                                    disabled={
+                                                        processing ||
+                                                        !activeSepeda ||
+                                                        isBookingLocked
+                                                    }
+                                                    className="w-full min-h-[48px] px-6 py-3 rounded-lg bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-headline text-label-lg cursor-pointer"
+                                                >
+                                                    {processing
+                                                        ? "Memproses Pesanan..."
+                                                        : "Konfirmasi & Buat Pesanan"}
+                                                </button>
 
-                                        <p className="text-xs text-on-surface-muted text-center">
-                                            Status awal pesanan adalah{" "}
-                                            <strong className="text-on-surface">
-                                                Menunggu Pembayaran
-                                            </strong>
-                                            . Total diverifikasi otomatis oleh
-                                            server.
-                                        </p>
+                                                <p className="text-xs text-on-surface-muted text-center">
+                                                    Status awal pesanan adalah{" "}
+                                                    <strong className="text-on-surface">
+                                                        Menunggu Pembayaran
+                                                    </strong>
+                                                    . Total diverifikasi otomatis
+                                                    oleh server.
+                                                </p>
+                                            </>
+                                        )}
                                     </form>
                                 </section>
                             </aside>
@@ -958,16 +1078,44 @@ export default function BookingCreate({
                                     {formatRupiah(totalPembayaran)}
                                 </p>
                             </div>
-                            <button
-                                type="submit"
-                                form="booking-create-form"
-                                disabled={
-                                    processing || !activeSepeda || isUnavailable
-                                }
-                                className="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed font-headline text-label-lg cursor-pointer shrink-0"
-                            >
-                                {processing ? "Memproses..." : "Buat Pesanan"}
-                            </button>
+                            {isOwnUnit ? (
+                                <Link
+                                    href="/mitra/dashboard"
+                                    className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg border border-primary/40 bg-primary/10 text-primary font-headline text-xs font-semibold shrink-0"
+                                >
+                                    Kelola Unit
+                                </Link>
+                            ) : isPreviewMode ? (
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="min-h-[44px] px-4 py-2 rounded-lg bg-surface-container text-on-surface-container-muted font-headline text-xs font-semibold cursor-not-allowed shrink-0"
+                                >
+                                    Khusus Penyewa
+                                </button>
+                            ) : isUnavailable ? (
+                                <Link
+                                    href="/katalog?status=tersedia"
+                                    className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg bg-primary text-on-primary font-headline text-xs font-semibold shrink-0"
+                                >
+                                    Cari Unit Lain
+                                </Link>
+                            ) : (
+                                <button
+                                    type="submit"
+                                    form="booking-create-form"
+                                    disabled={
+                                        processing ||
+                                        !activeSepeda ||
+                                        isBookingLocked
+                                    }
+                                    className="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-sage-hover disabled:opacity-50 disabled:cursor-not-allowed font-headline text-label-lg cursor-pointer shrink-0"
+                                >
+                                    {processing
+                                        ? "Memproses..."
+                                        : "Buat Pesanan"}
+                                </button>
+                            )}
                         </div>
                     </div>
                 )}

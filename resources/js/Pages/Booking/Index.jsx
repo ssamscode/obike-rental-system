@@ -1,6 +1,6 @@
 import React from "react";
-import { Head, Link, usePage } from "@inertiajs/react";
-import UserAvatarMenu from "../../Components/UserAvatarMenu";
+import { Head, Link } from "@inertiajs/react";
+import AppNavbar from "../../Components/AppNavbar";
 
 const formatRupiah = (amount) =>
     new Intl.NumberFormat("id-ID", {
@@ -15,6 +15,8 @@ const getStatusBadgeClasses = (status) => {
         case "Menunggu Pembayaran":
         case "Menunggu Verifikasi":
             return "bg-status-pending-bg text-status-pending-text";
+        case "Menunggu Konfirmasi Pembatalan":
+            return "bg-amber-100 text-amber-900 border border-amber-300";
         case "Dikonfirmasi":
         case "Selesai":
             return "bg-status-available-bg text-status-available-text";
@@ -26,49 +28,12 @@ const getStatusBadgeClasses = (status) => {
 };
 
 export default function BookingIndex({ bookings = [] }) {
-    const { auth } = usePage().props;
-
     return (
         <>
             <Head title="Pesanan Saya | O'BIKE" />
 
             <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
-                <header className="sticky top-0 z-40 bg-surface border-b border-outline">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-                        <Link
-                            href="/"
-                            aria-label="Beranda O'BIKE"
-                            className="h-14 sm:h-16 w-40 sm:w-48 inline-flex items-center overflow-hidden shrink-0"
-                        >
-                            <img
-                                src="/images/logo-obike.png"
-                                alt="O'BIKE Logo"
-                                width="2048"
-                                height="2048"
-                                className="w-full h-full object-contain object-left scale-[1.85] sm:scale-[2.0] origin-left mix-blend-multiply"
-                            />
-                        </Link>
-
-                        <nav
-                            aria-label="Navigasi daftar pesanan"
-                            className="flex items-center gap-4"
-                        >
-                            <Link
-                                href="/katalog"
-                                className="font-headline text-label-lg text-on-surface-muted hover:text-on-surface transition-colors"
-                            >
-                                Katalog
-                            </Link>
-                            <Link
-                                href="/booking"
-                                className="font-headline text-label-lg text-on-surface border-b-2 border-primary pb-1"
-                            >
-                                Pesanan Saya
-                            </Link>
-                            <UserAvatarMenu user={auth?.user} />
-                        </nav>
-                    </div>
-                </header>
+                <AppNavbar />
 
                 <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

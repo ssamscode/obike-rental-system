@@ -184,6 +184,9 @@ class BookingFlowTest extends TestCase
 
         $this->assertDatabaseCount('booking', 1);
 
+        // Simulasikan unit kembali tersedia untuk menguji lapisan anti-doublebooking jadwal
+        Sepeda::whereKey($sepeda->id)->update(['status' => 'tersedia']);
+
         // 4 skenario bentrok (overlap) harus ditolak
         $overlappingRanges = [
             [$baseStart->copy(), $baseStart->copy()->addHours(2)], // 10:00 - 12:00
@@ -205,7 +208,8 @@ class BookingFlowTest extends TestCase
 
         $this->assertDatabaseCount('booking', 1);
 
-        // Jadwal berurutan tanpa overlap (13:00 - 15:00) harus diperbolehkan
+        // Jadwal berurutan tanpa overlap (13:00 - 15:00) harus diperbolehkan saat unit berstatus tersedia
+        Sepeda::whereKey($sepeda->id)->update(['status' => 'tersedia']);
         $this->actingAs($user2)->post('/booking', [
             'sepeda_id' => $sepeda->id,
             'waktu_mulai' => $baseEnd->format('Y-m-d H:i:s'),
@@ -214,8 +218,9 @@ class BookingFlowTest extends TestCase
 
         $this->assertDatabaseCount('booking', 2);
 
-        // Jika pesanan pertama dibatalkan, slot 10:00 - 13:00 dapat dipesan kembali
+        // Jika pesanan pertama dibatalkan dan unit kembali tersedia, slot 10:00 - 13:00 dapat dipesan kembali
         Booking::first()->update(['status' => Booking::STATUS_DIBATALKAN]);
+        Sepeda::whereKey($sepeda->id)->update(['status' => 'tersedia']);
 
         $this->actingAs($user2)->post('/booking', [
             'sepeda_id' => $sepeda->id,

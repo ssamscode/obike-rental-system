@@ -73,6 +73,9 @@ class ProfileController extends Controller
         if ($isMitra) {
             $rules['nama_rental'] = ['required', 'string', 'max:255'];
             $rules['alamat_lokasi'] = ['required', 'string', 'max:500'];
+            $rules['alamat_mitra'] = ['nullable', 'string', 'max:1000'];
+            $rules['latitude'] = ['nullable', 'numeric', 'between:-90,90'];
+            $rules['longitude'] = ['nullable', 'numeric', 'between:-180,180'];
         }
 
         $validated = validator($input, $rules, [
@@ -81,6 +84,8 @@ class ProfileController extends Controller
             'no_hp.regex' => 'Nomor HP harus diawali angka 8 dan terdiri dari 9–12 digit setelah +62 (contoh: +62 81234567890).',
             'nama_rental.required' => 'Nama usaha rental wajib diisi.',
             'alamat_lokasi.required' => 'Alamat lokasi pengambilan wajib diisi.',
+            'latitude.between' => 'Koordinat latitude tidak valid.',
+            'longitude.between' => 'Koordinat longitude tidak valid.',
         ])->validate();
 
         $updateData = [
@@ -91,6 +96,17 @@ class ProfileController extends Controller
         if ($isMitra) {
             $updateData['nama_rental'] = $validated['nama_rental'];
             $updateData['alamat_lokasi'] = $validated['alamat_lokasi'];
+            $updateData['alamat_mitra'] = $validated['alamat_mitra'] ?? $validated['alamat_lokasi'];
+            if (array_key_exists('latitude', $validated)) {
+                $updateData['latitude'] = $validated['latitude'] !== null && $validated['latitude'] !== ''
+                    ? (float) $validated['latitude']
+                    : null;
+            }
+            if (array_key_exists('longitude', $validated)) {
+                $updateData['longitude'] = $validated['longitude'] !== null && $validated['longitude'] !== ''
+                    ? (float) $validated['longitude']
+                    : null;
+            }
         }
 
         $user->update($updateData);

@@ -18,6 +18,8 @@ class Booking extends Model
 
     public const STATUS_DIKONFIRMASI = 'Dikonfirmasi';
 
+    public const STATUS_MENUNGGU_KONFIRMASI_PEMBATALAN = 'Menunggu Konfirmasi Pembatalan';
+
     public const STATUS_SELESAI = 'Selesai';
 
     public const STATUS_DIBATALKAN = 'Dibatalkan';
@@ -74,6 +76,11 @@ class Booking extends Model
         'total_bayar',
         'status',
         'catatan',
+        'alasan_pembatalan',
+        'dibatalkan_oleh',
+        'waktu_pengajuan_batal',
+        'catatan_respon_batal',
+        'status_sebelum_batal',
     ];
 
     protected function casts(): array
@@ -82,6 +89,7 @@ class Booking extends Model
             'tanggal_sewa' => 'date:Y-m-d',
             'waktu_mulai' => 'datetime',
             'waktu_selesai' => 'datetime',
+            'waktu_pengajuan_batal' => 'datetime',
             'durasi_jam' => 'integer',
             'biaya_sewa' => 'integer',
             'service_fee' => 'integer',
